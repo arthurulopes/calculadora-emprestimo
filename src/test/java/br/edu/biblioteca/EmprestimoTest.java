@@ -54,4 +54,71 @@ class EmprestimoTest {
         assertThrows(RegraNegocioException.class,
                 () -> calc.validarEmprestimo(Perfil.PROFESSOR, Integer.MAX_VALUE, 1, false));
     }
+
+    @ParameterizedTest
+    @CsvSource({"GRADUACAO", "POS_GRADUACAO", "PROFESSOR"})
+    void emprestimo_deveLancarRegraNegocio_quandoPossuiPendencia(Perfil perfil) {
+        // Arrange
+        CalculadoraEmprestimo calc = new CalculadoraEmprestimo();
+
+        // Act
+        RegraNegocioException ex = assertThrows(RegraNegocioException.class,
+                () -> calc.validarEmprestimo(perfil, 0, 1, true));
+
+        // Assert
+        assertTrue(ex.getMessage().contains("pendencias"));
+    }
+
+    @Test
+    void emprestimo_deveLancarIllegalArgument_quandoPerfilNulo() {
+        // Arrange
+        CalculadoraEmprestimo calc = new CalculadoraEmprestimo();
+
+        // Act + Assert
+        assertThrows(IllegalArgumentException.class, () -> calc.validarEmprestimo(null, 0, 1, false));
+    }
+
+    @Test
+    void emprestimo_deveLancarIllegalArgument_quandoLivrosAtuaisNegativo() {
+        // Arrange
+        CalculadoraEmprestimo calc = new CalculadoraEmprestimo();
+
+        // Act + Assert
+        assertThrows(IllegalArgumentException.class,
+                () -> calc.validarEmprestimo(Perfil.GRADUACAO, -1, 1, false));
+    }
+
+    @ParameterizedTest(name = "{0} solicitados -> excecao")
+    @CsvSource({"0", "-1", "-10"})
+    void emprestimo_deveLancarIllegalArgument_quandoSolicitadosNaoPositivo(int solicitados) {
+        // Arrange
+        CalculadoraEmprestimo calc = new CalculadoraEmprestimo();
+
+        // Act + Assert
+        assertThrows(IllegalArgumentException.class,
+                () -> calc.validarEmprestimo(Perfil.GRADUACAO, 0, solicitados, false));
+    }
+
+    @Test
+    void emprestimo_deveLancarIllegalArgument_quandoEntradaInvalidaEPendencia() {
+        // Arrange
+        CalculadoraEmprestimo calc = new CalculadoraEmprestimo();
+
+        // Act + Assert
+        assertThrows(IllegalArgumentException.class,
+                () -> calc.validarEmprestimo(Perfil.GRADUACAO, 0, 0, true));
+    }
+
+    @Test
+    void emprestimo_devePriorizarPendencia_quandoPendenciaEExcedeLimite() {
+        // Arrange
+        CalculadoraEmprestimo calc = new CalculadoraEmprestimo();
+
+        // Act
+        RegraNegocioException ex = assertThrows(RegraNegocioException.class,
+                () -> calc.validarEmprestimo(Perfil.GRADUACAO, 3, 5, true));
+
+        // Assert
+        assertTrue(ex.getMessage().contains("pendencias"));
+    }
 }
