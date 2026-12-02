@@ -2,6 +2,9 @@ package br.edu.biblioteca;
 
 import java.math.BigDecimal;
 
+/**
+ * Regras de elegibilidade de emprestimo e calculo de multa por atraso.
+ */
 public class CalculadoraEmprestimo {
 
     static final int DIAS_TOLERANCIA = 3;
@@ -11,8 +14,21 @@ public class CalculadoraEmprestimo {
     static final BigDecimal MULTA_MAXIMA = new BigDecimal("150.00");
     private static final int ESCALA = 2;
 
-      public int validarEmprestimo(Perfil perfil, int livrosAtuais, int livrosSolicitados,
+    /**
+     * Valida um novo emprestimo.
+     *
+     * @return prazo de devolucao em dias
+     * @throws IllegalArgumentException perfil nulo, livros atuais &lt; 0 ou solicitados &lt;= 0
+     * @throws RegraNegocioException    pendencia financeira/atraso ou limite excedido
+     */
+    public int validarEmprestimo(Perfil perfil, int livrosAtuais, int livrosSolicitados,
                                  boolean possuiPendencias) {
+        validarEntradasEmprestimo(perfil, livrosAtuais, livrosSolicitados);
+
+        if (possuiPendencias) {
+            throw new RegraNegocioException("Emprestimo recusado: usuario com pendencias.");
+        }
+
         long total = (long) livrosAtuais + livrosSolicitados;
         if (total > perfil.getLimiteLivros()) {
             throw new RegraNegocioException(
@@ -21,6 +37,11 @@ public class CalculadoraEmprestimo {
         return perfil.getPrazoDias();
     }
 
+    /**
+     * Calcula a multa por atraso.
+     *
+     * @throws IllegalArgumentException dias &lt; 0 ou perfil nulo
+     */
     public BigDecimal calcularMulta(int diasAtraso, Perfil perfil) {
         if (perfil == null) {
             throw new IllegalArgumentException("Perfil nao pode ser nulo.");
@@ -42,5 +63,17 @@ public class CalculadoraEmprestimo {
             multa = faixaBaixa.add(excedente);
         }
         return multa.min(MULTA_MAXIMA).setScale(ESCALA);
+    }
+
+    private void validarEntradasEmprestimo(Perfil perfil, int livrosAtuais, int livrosSolicitados) {
+        if (perfil == null) {
+            throw new IllegalArgumentException("Perfil nao pode ser nulo.");
+        }
+        if (livrosAtuais < 0) {
+            throw new IllegalArgumentException("Livros atuais nao pode ser negativo.");
+        }
+        if (livrosSolicitados <= 0) {
+            throw new IllegalArgumentException("Livros solicitados deve ser maior que zero.");
+        }
     }
 }
