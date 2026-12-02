@@ -11,9 +11,14 @@ public class CalculadoraEmprestimo {
     static final BigDecimal MULTA_MAXIMA = new BigDecimal("150.00");
     private static final int ESCALA = 2;
 
-    public int validarEmprestimo(Perfil perfil, int livrosAtuais, int livrosSolicitados,
+      public int validarEmprestimo(Perfil perfil, int livrosAtuais, int livrosSolicitados,
                                  boolean possuiPendencias) {
-        throw new UnsupportedOperationException();
+        long total = (long) livrosAtuais + livrosSolicitados;
+        if (total > perfil.getLimiteLivros()) {
+            throw new RegraNegocioException(
+                    "Emprestimo recusado: limite de " + perfil.getLimiteLivros() + " livros excedido.");
+        }
+        return perfil.getPrazoDias();
     }
 
     public BigDecimal calcularMulta(int diasAtraso, Perfil perfil) {
