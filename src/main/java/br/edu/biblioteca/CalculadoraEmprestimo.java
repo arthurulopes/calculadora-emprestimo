@@ -4,6 +4,13 @@ import java.math.BigDecimal;
 
 public class CalculadoraEmprestimo {
 
+    static final int DIAS_TOLERANCIA = 3;
+    static final int DIAS_FAIXA_BAIXA = 10;
+    static final BigDecimal VALOR_DIA_FAIXA_BAIXA = new BigDecimal("2.50");
+    static final BigDecimal VALOR_DIA_EXCEDENTE = new BigDecimal("5.00");
+    static final BigDecimal MULTA_MAXIMA = new BigDecimal("150.00");
+    private static final int ESCALA = 2;
+
     public BigDecimal calcularMulta(int diasAtraso, Perfil perfil) {
         if (perfil == null) {
             throw new IllegalArgumentException("Perfil nao pode ser nulo.");
@@ -11,9 +18,19 @@ public class CalculadoraEmprestimo {
         if (diasAtraso < 0) {
             throw new IllegalArgumentException("Dias de atraso nao pode ser negativo.");
         }
-        if (diasAtraso <= 3) {
-            return BigDecimal.ZERO.setScale(2);
+        if (diasAtraso <= DIAS_TOLERANCIA) {
+            return BigDecimal.ZERO.setScale(ESCALA);
         }
-        return new BigDecimal("2.50").multiply(BigDecimal.valueOf(diasAtraso)).setScale(2);
+
+        BigDecimal multa;
+        if (diasAtraso <= DIAS_FAIXA_BAIXA) {
+            multa = VALOR_DIA_FAIXA_BAIXA.multiply(BigDecimal.valueOf(diasAtraso));
+        } else {
+            BigDecimal faixaBaixa = VALOR_DIA_FAIXA_BAIXA.multiply(BigDecimal.valueOf(DIAS_FAIXA_BAIXA));
+            BigDecimal excedente = VALOR_DIA_EXCEDENTE
+                    .multiply(BigDecimal.valueOf((long) diasAtraso - DIAS_FAIXA_BAIXA));
+            multa = faixaBaixa.add(excedente);
+        }
+        return multa.min(MULTA_MAXIMA).setScale(ESCALA);
     }
 }
