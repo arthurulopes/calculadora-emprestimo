@@ -11,6 +11,11 @@ public class CalculadoraEmprestimo {
     static final BigDecimal MULTA_MAXIMA = new BigDecimal("150.00");
     private static final int ESCALA = 2;
 
+    public int validarEmprestimo(Perfil perfil, int livrosAtuais, int livrosSolicitados,
+                                 boolean possuiPendencias) {
+        throw new UnsupportedOperationException();
+    }
+
     public BigDecimal calcularMulta(int diasAtraso, Perfil perfil) {
         if (perfil == null) {
             throw new IllegalArgumentException("Perfil nao pode ser nulo.");
