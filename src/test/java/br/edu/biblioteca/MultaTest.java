@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class MultaTest {
@@ -35,6 +36,45 @@ class MultaTest {
 
         // Assert
         assertEquals(new BigDecimal(esperado), multa);
+    }
+
+    @ParameterizedTest(name = "{0} dias -> R$ {1}")
+    @CsvSource({"11,30.00", "12,35.00", "20,75.00", "34,145.00"})
+    void multa_deveCobrar5PorDiaExcedente_acimaDe10Dias(int dias, String esperado) {
+        // Arrange
+        CalculadoraEmprestimo calc = new CalculadoraEmprestimo();
+
+        // Act
+        BigDecimal multa = calc.calcularMulta(dias, Perfil.PROFESSOR);
+
+        // Assert
+        assertEquals(new BigDecimal(esperado), multa);
+    }
+
+    @ParameterizedTest(name = "{0} dias -> teto")
+    @ValueSource(ints = {35, 36, 100, 1000, Integer.MAX_VALUE})
+    void multa_deveSerLimitadaAoTeto_apartirDe35Dias(int dias) {
+        // Arrange
+        CalculadoraEmprestimo calc = new CalculadoraEmprestimo();
+
+        // Act
+        BigDecimal multa = calc.calcularMulta(dias, Perfil.GRADUACAO);
+
+        // Assert
+        assertEquals(new BigDecimal("150.00"), multa);
+    }
+
+    @ParameterizedTest
+    @EnumSource(Perfil.class)
+    void multa_deveSerIgualParaTodosOsPerfis(Perfil perfil) {
+        // Arrange
+        CalculadoraEmprestimo calc = new CalculadoraEmprestimo();
+
+        // Act
+        BigDecimal multa = calc.calcularMulta(11, perfil);
+
+        // Assert
+        assertEquals(new BigDecimal("30.00"), multa);
     }
 
     @ParameterizedTest(name = "{0} dias -> excecao")
