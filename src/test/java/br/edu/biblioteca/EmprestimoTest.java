@@ -50,9 +50,12 @@ class EmprestimoTest {
         // Arrange
         CalculadoraEmprestimo calc = new CalculadoraEmprestimo();
 
-        // Act + Assert
-        assertThrows(RegraNegocioException.class,
+        // Act
+        RegraNegocioException ex = assertThrows(RegraNegocioException.class,
                 () -> calc.validarEmprestimo(Perfil.PROFESSOR, Integer.MAX_VALUE, 1, false));
+
+        // Assert
+        assertTrue(ex.getMessage().contains("limite"));
     }
 
     @ParameterizedTest
@@ -74,8 +77,12 @@ class EmprestimoTest {
         // Arrange
         CalculadoraEmprestimo calc = new CalculadoraEmprestimo();
 
-        // Act + Assert
-        assertThrows(IllegalArgumentException.class, () -> calc.validarEmprestimo(null, 0, 1, false));
+        // Act
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> calc.validarEmprestimo(null, 0, 1, false));
+
+        // Assert
+        assertTrue(ex.getMessage().contains("Perfil"));
     }
 
     @Test
@@ -83,9 +90,12 @@ class EmprestimoTest {
         // Arrange
         CalculadoraEmprestimo calc = new CalculadoraEmprestimo();
 
-        // Act + Assert
-        assertThrows(IllegalArgumentException.class,
+        // Act
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                 () -> calc.validarEmprestimo(Perfil.GRADUACAO, -1, 1, false));
+
+        // Assert
+        assertTrue(ex.getMessage().contains("atuais"));
     }
 
     @ParameterizedTest(name = "{0} solicitados -> excecao")
@@ -94,9 +104,12 @@ class EmprestimoTest {
         // Arrange
         CalculadoraEmprestimo calc = new CalculadoraEmprestimo();
 
-        // Act + Assert
-        assertThrows(IllegalArgumentException.class,
+        // Act
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                 () -> calc.validarEmprestimo(Perfil.GRADUACAO, 0, solicitados, false));
+
+        // Assert
+        assertTrue(ex.getMessage().contains("solicitados"));
     }
 
     @Test
@@ -104,9 +117,12 @@ class EmprestimoTest {
         // Arrange
         CalculadoraEmprestimo calc = new CalculadoraEmprestimo();
 
-        // Act + Assert
-        assertThrows(IllegalArgumentException.class,
+        // Act
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                 () -> calc.validarEmprestimo(Perfil.GRADUACAO, 0, 0, true));
+
+        // Assert
+        assertTrue(ex.getMessage().contains("solicitados"));
     }
 
     @Test

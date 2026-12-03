@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -83,8 +84,12 @@ class MultaTest {
         // Arrange
         CalculadoraEmprestimo calc = new CalculadoraEmprestimo();
 
-        // Act + Assert
-        assertThrows(IllegalArgumentException.class, () -> calc.calcularMulta(dias, Perfil.GRADUACAO));
+        // Act
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> calc.calcularMulta(dias, Perfil.GRADUACAO));
+
+        // Assert
+        assertTrue(ex.getMessage().contains("negativo"));
     }
 
     @Test
@@ -92,7 +97,11 @@ class MultaTest {
         // Arrange
         CalculadoraEmprestimo calc = new CalculadoraEmprestimo();
 
-        // Act + Assert
-        assertThrows(IllegalArgumentException.class, () -> calc.calcularMulta(5, null));
+        // Act
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> calc.calcularMulta(5, null));
+
+        // Assert
+        assertTrue(ex.getMessage().contains("Perfil"));
     }
 }
